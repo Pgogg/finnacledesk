@@ -37,7 +37,8 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 
-2.
+2. **How do you know the AI's answer is right?**
+   I built `found_rule_ids()` in `handbook_search.py` that filters citations to only rule IDs the search actually found, preventing hallucinations. When I tested with "What does rule FIN-099 say?", Gemini mentioned FIN-099 in its reply but my function returned an empty list because FIN-099 wasn't in the search results, so zero citations appeared. The desk searches the handbook with embeddings (cosine similarity), gives the top 5 passages to Gemini as context, and shows only verified sources—the finance team can check every answer against the real handbook rules.
 
 3.
 
@@ -46,7 +47,8 @@ For each question, write two or three sentences in your own words, with one real
 
 5.
 
-6.
+6. **Which data structure or algorithm does your system rely on, and why?**
+   The handbook search in Module 2 uses vectors (768-dimensional embeddings from Gemini) compared by cosine similarity, with ChromaDB returning the top-k (k=5) closest passages. This finds rules by meaning, not exact word matches—"What is my meal limit?" correctly retrieves FIN-001 even though the question doesn't say "reimbursement" or "grade." My `found_rule_ids()` function uses a set of rule IDs for O(1) membership checking, so filtering FIN-099 out of a reply takes the same time whether there are 12 rules or 1,200.
 
 7. **What does one answer cost, and how slow is it?**
    In my test with ask.py asking "What is FinnacleDesk?", Gemini returned a response in 1.77 seconds using 96 total tokens (44 input + 52 output). The `call_gemini()` function extracts real token counts from `usage_metadata` (prompt_token_count, candidates_token_count, total_token_count) which LangSmith uses to calculate the actual cost per call. These numbers appear under every reply in the chat interface's usage section, so the desk tracks exactly what each answer costs.
