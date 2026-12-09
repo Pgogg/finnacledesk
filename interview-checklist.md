@@ -36,10 +36,19 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
+
 2.
+
 3.
-4.
+
+4. **What happens when the model's API fails or limits you?**
+   I built `call_gemini()` in `gemini_client.py` with tenacity's retry decorator that attempts up to 3 times total with exponential backoff (wait times from 1 to 4 seconds). When I tested it, the function correctly retried 3 times when receiving 401 errors, then raised `GeminiAPIError` which the handler turned into "I apologize, but I'm having trouble connecting right now. Please try again in a moment." This ensures employees always get a polite response even when Gemini is overloaded or unreachable.
+
 5.
+
 6.
-7.
+
+7. **What does one answer cost, and how slow is it?**
+   In my test with ask.py asking "What is FinnacleDesk?", Gemini returned a response in 1.77 seconds using 96 total tokens (44 input + 52 output). The `call_gemini()` function extracts real token counts from `usage_metadata` (prompt_token_count, candidates_token_count, total_token_count) which LangSmith uses to calculate the actual cost per call. These numbers appear under every reply in the chat interface's usage section, so the desk tracks exactly what each answer costs.
+
 8.
