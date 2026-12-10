@@ -40,7 +40,8 @@ For each question, write two or three sentences in your own words, with one real
 2. **How do you know the AI's answer is right?**
    I built `found_rule_ids()` in `handbook_search.py` that filters citations to only rule IDs the search actually found, preventing hallucinations. When I tested with "What does rule FIN-099 say?", Gemini mentioned FIN-099 in its reply but my function returned an empty list because FIN-099 wasn't in the search results, so zero citations appeared. The desk searches the handbook with embeddings (cosine similarity), gives the top 5 passages to Gemini as context, and shows only verified sources—the finance team can check every answer against the real handbook rules.
 
-3.
+3. **What is the agent not allowed to do, and how is that enforced?**
+   I built `get_my_expense_claims` in `finnacle_mcp_server/server.py` with zero input parameters beyond Context, so the AI model has no way to specify an employee ID in the tool call. The tool reads who is asking from `ctx.request_context.meta.asker_id` using `getattr()`, which comes from the desk's trusted system context (set by `mcp_runtime.py`), never from the model's output. When I tested with `tools_check.py --as E017`, the tool returned only claim EXP-0033; E017 cannot see E012's claims no matter how the AI model phrases the request, because the employee filter happens server-side with the system-provided asker_id.
 
 4. **What happens when the model's API fails or limits you?**
    I built `call_gemini()` in `gemini_client.py` with tenacity's retry decorator that attempts up to 3 times total with exponential backoff (wait times from 1 to 4 seconds). When I tested it, the function correctly retried 3 times when receiving 401 errors, then raised `GeminiAPIError` which the handler turned into "I apologize, but I'm having trouble connecting right now. Please try again in a moment." This ensures employees always get a polite response even when Gemini is overloaded or unreachable.
